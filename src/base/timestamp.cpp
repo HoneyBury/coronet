@@ -20,8 +20,8 @@ std::string Timestamp::to_string() const {
         return "<invalid-timestamp>";
     }
 
-    const auto    seconds     = static_cast<std::time_t>(micros_ / 1'000'000);
-    const auto    micros_part = static_cast<i64>(micros_ % 1'000'000);
+    const std::time_t seconds     = micros_ / 1'000'000;
+    const i64         micros_part = micros_ % 1'000'000;
     std::tm       tm_buf{};
     ::localtime_r(&seconds, &tm_buf);
 

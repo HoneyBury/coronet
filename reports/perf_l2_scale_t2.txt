@@ -1,0 +1,10 @@
+elapsed_s=12.032
+requests=130018
+failures=0
+qps=10805.77
+lat_mean_us=724.97
+lat_p50_us=496.43
+lat_p90_us=1628.27
+lat_p99_us=3238.98
+lat_p999_us=4945.75
+samples=12999

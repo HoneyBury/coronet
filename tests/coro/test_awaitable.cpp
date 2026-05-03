@@ -106,13 +106,16 @@ TEST(CoroFdReadable, ResumesWhenEventFdSignalled) {
         [](EventLoop* l, int fd, std::atomic<std::uint64_t>* sink) -> Task<> {
             co_await coronet::coro::fd_readable(*l, fd);
             std::uint64_t v = 0;
-            (void)::read(fd, &v, sizeof(v));
-            sink->store(v);
+            const auto n = ::read(fd, &v, sizeof(v));
+            if (n == static_cast<ssize_t>(sizeof(v))) {
+                sink->store(v);
+            }
         }(fx.loop, efd, &got));
 
     std::this_thread::sleep_for(30ms);
     const std::uint64_t one = 42;
-    (void)::write(efd, &one, sizeof(one));
+    const auto wn = ::write(efd, &one, sizeof(one));
+    ASSERT_EQ(wn, static_cast<ssize_t>(sizeof(one)));
 
     std::this_thread::sleep_for(60ms);
     EXPECT_EQ(got.load(), 42u);

@@ -18,9 +18,12 @@ int main(int argc, char** argv) {
     const std::uint16_t port = (argc >= 2)
         ? static_cast<std::uint16_t>(std::atoi(argv[1]))
         : 9981;
+    const std::size_t thread_num = (argc >= 3)
+        ? static_cast<std::size_t>(std::atoi(argv[2]))
+        : 0;
 
     coronet::log::init("echo-server", coronet::log::Level::info);
-    CORONET_INFO("starting echo server on port {}", port);
+    CORONET_INFO("starting echo server on port {} with {} io threads", port, thread_num);
 
     coronet::event::EventLoop loop;
     coronet::tcp::TcpServer   server(
@@ -36,6 +39,7 @@ int main(int argc, char** argv) {
            coronet::Timestamp) {
             c->send(buf->retrieve_all_as_string());
         });
+    server.set_thread_num(thread_num);
 
     server.start();
     loop.loop();

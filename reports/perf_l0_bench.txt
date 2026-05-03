@@ -1,0 +1,39 @@
+------------------------------------------------------------------------------------------------
+Benchmark                                      Time             CPU   Iterations UserCounters...
+------------------------------------------------------------------------------------------------
+BM_BufferAppendSmall/64_mean                18.3 ns         18.3 ns            3 bytes_per_second=3.25698Gi/s
+BM_BufferAppendSmall/64_median              18.3 ns         18.3 ns            3 bytes_per_second=3.25743Gi/s
+BM_BufferAppendSmall/64_stddev             0.187 ns        0.186 ns            3 bytes_per_second=33.8095Mi/s
+BM_BufferAppendSmall/64_cv                  1.02 %          1.01 %             3 bytes_per_second=1.01%
+BM_BufferAppendSmall/1024_mean              20.6 ns         20.6 ns            3 bytes_per_second=46.2792Gi/s
+BM_BufferAppendSmall/1024_median            20.6 ns         20.6 ns            3 bytes_per_second=46.2173Gi/s
+BM_BufferAppendSmall/1024_stddev           0.063 ns        0.063 ns            3 bytes_per_second=146.011Mi/s
+BM_BufferAppendSmall/1024_cv                0.31 %          0.31 %             3 bytes_per_second=0.31%
+BM_BufferAppendSmall/16384_mean              231 ns          231 ns            3 bytes_per_second=66.1632Gi/s
+BM_BufferAppendSmall/16384_median            231 ns          231 ns            3 bytes_per_second=66.1794Gi/s
+BM_BufferAppendSmall/16384_stddev          0.558 ns        0.560 ns            3 bytes_per_second=164.517Mi/s
+BM_BufferAppendSmall/16384_cv               0.24 %          0.24 %             3 bytes_per_second=0.24%
+BM_BufferAppendRetrieve/64_mean             1.29 ns         1.29 ns            3 bytes_per_second=46.2261Gi/s
+BM_BufferAppendRetrieve/64_median           1.29 ns         1.29 ns            3 bytes_per_second=46.1565Gi/s
+BM_BufferAppendRetrieve/64_stddev          0.009 ns        0.009 ns            3 bytes_per_second=345.275Mi/s
+BM_BufferAppendRetrieve/64_cv               0.73 %          0.73 %             3 bytes_per_second=0.73%
+BM_BufferAppendRetrieve/1024_mean           6.06 ns         6.06 ns            3 bytes_per_second=157.413Gi/s
+BM_BufferAppendRetrieve/1024_median         6.06 ns         6.06 ns            3 bytes_per_second=157.437Gi/s
+BM_BufferAppendRetrieve/1024_stddev        0.004 ns        0.004 ns            3 bytes_per_second=105.494Mi/s
+BM_BufferAppendRetrieve/1024_cv             0.06 %          0.07 %             3 bytes_per_second=0.07%
+BM_BufferAppendRetrieve/16384_mean           133 ns          133 ns            3 bytes_per_second=114.94Gi/s
+BM_BufferAppendRetrieve/16384_median         133 ns          133 ns            3 bytes_per_second=114.898Gi/s
+BM_BufferAppendRetrieve/16384_stddev       0.452 ns        0.458 ns            3 bytes_per_second=406.583Mi/s
+BM_BufferAppendRetrieve/16384_cv            0.34 %          0.35 %             3 bytes_per_second=0.35%
+BM_BufferAppendRetrieve/262144_mean         2006 ns         2006 ns            3 bytes_per_second=121.701Gi/s
+BM_BufferAppendRetrieve/262144_median       2004 ns         2004 ns            3 bytes_per_second=121.798Gi/s
+BM_BufferAppendRetrieve/262144_stddev       22.9 ns         22.9 ns            3 bytes_per_second=1.38889Gi/s
+BM_BufferAppendRetrieve/262144_cv           1.14 %          1.14 %             3 bytes_per_second=1.14%
+BM_EventLoopWakeupRoundtrip_mean           42445 ns        42442 ns            3
+BM_EventLoopWakeupRoundtrip_median         41431 ns        41429 ns            3
+BM_EventLoopWakeupRoundtrip_stddev          1884 ns         1884 ns            3
+BM_EventLoopWakeupRoundtrip_cv              4.44 %          4.44 %             3
+BM_TimerAddFromOtherThread_mean              490 ns          415 ns            3
+BM_TimerAddFromOtherThread_median            487 ns          410 ns            3
+BM_TimerAddFromOtherThread_stddev           5.84 ns         7.91 ns            3
+BM_TimerAddFromOtherThread_cv               1.19 %          1.91 %             3

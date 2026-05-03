@@ -50,19 +50,20 @@ TEST(Buffer, IntCodecRoundtrip) {
     Buffer b;
     b.append_int8(static_cast<coronet::i8>(0x12));
     b.append_int16(static_cast<coronet::i16>(0x3456));
-    b.append_int32(static_cast<coronet::i32>(0x789ABCDE));
+    b.append_int32(0x789ABCDE);
     b.append_int64(static_cast<coronet::i64>(0x0102030405060708LL));
 
     EXPECT_EQ(b.read_int8(),  static_cast<coronet::i8>(0x12));
     EXPECT_EQ(b.read_int16(), static_cast<coronet::i16>(0x3456));
-    EXPECT_EQ(b.read_int32(), static_cast<coronet::i32>(0x789ABCDE));
+    EXPECT_EQ(b.read_int32(), 0x789ABCDE);
     EXPECT_EQ(b.read_int64(), static_cast<coronet::i64>(0x0102030405060708LL));
     EXPECT_EQ(b.readable_bytes(), 0u);
 }
 
 TEST(Buffer, PeekDoesNotAdvance) {
     Buffer b;
-    b.append_int32(0xCAFEBABE);
+    const auto pattern = static_cast<coronet::i32>(0xCAFEBABEu);
+    b.append_int32(pattern);
     EXPECT_EQ(static_cast<coronet::u32>(b.peek_int32()), 0xCAFEBABEu);
     EXPECT_EQ(b.readable_bytes(), 4u);
 }

@@ -64,7 +64,8 @@ Timestamp EpollPoller::poll(int timeout_ms, ChannelList* active) {
 }
 
 void EpollPoller::fill_active_channels(int num_events, ChannelList* active) const {
-    for (int i = 0; i < num_events; ++i) {
+    const auto n = static_cast<std::size_t>(num_events);
+    for (std::size_t i = 0; i < n; ++i) {
         auto* ch = static_cast<Channel*>(events_[i].data.ptr);
         ch->set_revents(static_cast<int>(events_[i].events));
         active->push_back(ch);
