@@ -176,12 +176,12 @@ GitHub Projects + milestones 跟踪。
 
 ### 阶段 5 · C++20 协程适配 — **Week 7**
 
-| 编号 | 任务 | 要点 |
-| :-: | --- | --- |
-| M5-1 | `coro::Task<T>` final-awaitable 串联 | header-only |
-| M5-2 | `read_awaitable` / `write_awaitable` | 绑定 Channel，resume 在 loop thread |
-| M5-3 | `sleep_for()` awaitable | 包装 TimerQueue |
-| M5-4 | 协程版 echo_server 示例 | ≤ 50 行主体代码 |
+| 编号 | 任务 | 要点 | 状态 |
+| :-: | --- | --- | :-: |
+| M5-1 | `coro::Task<T>` + `spawn_on_loop` 聚合基础 | `Task<T>` + `detached_task` 根 + shared_ptr 转 `std::function` | ✅ 完成 |
+| M5-2 | `fd_readable` / `fd_writable` awaitable | 单次 Channel，fired_ 幂等保护，read/close/error 均 resume | ✅ 完成 |
+| M5-3 | `sleep_for` / `sleep_until` / `resume_on_loop` awaitable | 基于 TimerQueue + queue_in_loop | ✅ 完成 |
+| M5-4 | 协程版 echo 示例 | `examples/coro_echo/main.cpp`，主体 < 50 行 | ✅ 完成 |
 
 ### 阶段 6 · 协议扩展点 — **Week 8+（后续版本）**
 

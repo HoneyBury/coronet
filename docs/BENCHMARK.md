@@ -1,5 +1,9 @@
 # Benchmark 指南
 
+> 本文聚焦 **Google Benchmark 微基准**。端到端网络压测（QPS / 延迟分布 /
+> 扩展性 / 长稳）请参阅
+> [`PERFORMANCE_TEST_PLAN.md`](./PERFORMANCE_TEST_PLAN.md)。
+
 ## 构建
 
 ```bash

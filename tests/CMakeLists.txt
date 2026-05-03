@@ -21,6 +21,8 @@ set(CORONET_TEST_SOURCES
     tcp/test_tcp_connection_lifecycle.cpp
     tcp/test_tcp_client.cpp
 
+    coro/test_awaitable.cpp
+
     integration/test_echo_roundtrip.cpp
     integration/test_echo_multithread.cpp
 )
