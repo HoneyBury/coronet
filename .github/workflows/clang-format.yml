@@ -1,0 +1,23 @@
+name: clang-format
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+  workflow_dispatch:
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang-format
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-format-16
+      - name: Check formatting
+        run: |
+          files=$(find include src tests benchmarks examples -type f \
+                   \( -name '*.hpp' -o -name '*.cpp' -o -name '*.h' -o -name '*.cc' \))
+          clang-format-16 --dry-run --Werror ${files}

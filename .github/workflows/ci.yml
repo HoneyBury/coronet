@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop, "release/**"]
+  pull_request:
+    branches: [main, master, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CMAKE_BUILD_PARALLEL_LEVEL: 4
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.compiler }} · ${{ matrix.build_type }}
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runs-on: [ubuntu-22.04, ubuntu-24.04]
+        compiler: [gcc-11, gcc-12, gcc-13, clang-15, clang-16]
+        build_type: [Debug, Release]
+        exclude:
+          - runs-on: ubuntu-22.04
+            compiler: gcc-13
+          - runs-on: ubuntu-24.04
+            compiler: gcc-11
+          - runs-on: ubuntu-24.04
+            compiler: clang-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build ccache pkg-config python3 git
+          case "${{ matrix.compiler }}" in
+            gcc-11)   sudo apt-get install -y g++-11   ;;
+            gcc-12)   sudo apt-get install -y g++-12   ;;
+            gcc-13)   sudo apt-get install -y g++-13   ;;
+            clang-15) sudo apt-get install -y clang-15 ;;
+            clang-16) sudo apt-get install -y clang-16 ;;
+          esac
+
+      - name: Select compiler
+        shell: bash
+        run: |
+          case "${{ matrix.compiler }}" in
+            gcc-*)   echo "CC=${{ matrix.compiler }}"  >> $GITHUB_ENV
+                     echo "CXX=g++-${MATRIX##gcc-}"    >> $GITHUB_ENV ;;
+            clang-*) echo "CC=${{ matrix.compiler }}"  >> $GITHUB_ENV
+                     echo "CXX=clang++-${MATRIX##clang-}" >> $GITHUB_ENV ;;
+          esac
+        env:
+          MATRIX: ${{ matrix.compiler }}
+
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ matrix.runs-on }}-${{ matrix.compiler }}-${{ matrix.build_type }}
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DCMAKE_C_COMPILER=${{ env.CC }} \
+            -DCMAKE_CXX_COMPILER=${{ env.CXX }} \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCORONET_BUILD_TESTS=ON \
+            -DCORONET_BUILD_EXAMPLES=ON \
+            -DCORONET_BUILD_BENCHMARKS=OFF \
+            -DCORONET_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        working-directory: build
+        run: ctest --output-on-failure --timeout 120
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctest-log-${{ matrix.runs-on }}-${{ matrix.compiler }}-${{ matrix.build_type }}
+          path: build/Testing/Temporary/LastTest.log
+          if-no-files-found: ignore

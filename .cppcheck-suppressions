@@ -1,0 +1,7 @@
+# cppcheck suppression list — noisy or false-positive rules
+missingIncludeSystem
+unmatchedSuppression
+unusedFunction:*/tests/*
+unusedStructMember
+useStlAlgorithm
+preprocessorErrorDirective:*third_party/*

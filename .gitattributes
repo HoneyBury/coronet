@@ -1,0 +1,42 @@
+# Enforce LF line endings across all text files
+* text=auto eol=lf
+
+# C/C++ source files
+*.c     text diff=cpp
+*.cc    text diff=cpp
+*.cpp   text diff=cpp
+*.cxx   text diff=cpp
+*.h     text diff=cpp
+*.hh    text diff=cpp
+*.hpp   text diff=cpp
+*.hxx   text diff=cpp
+*.ipp   text diff=cpp
+
+# CMake
+*.cmake text
+CMakeLists.txt text
+
+# Scripts
+*.sh    text eol=lf
+*.bash  text eol=lf
+*.py    text diff=python
+*.pl    text diff=perl
+
+# Data / config
+*.json  text
+*.yml   text
+*.yaml  text
+*.toml  text
+*.xml   text
+*.md    text diff=markdown
+
+# Binary files
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.tar   binary

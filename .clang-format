@@ -1,0 +1,93 @@
+# ======================================================================
+#  coronet — clang-format configuration (clang-format >= 15)
+#  Derived from Google style, adapted for modern C++20 networking code.
+# ======================================================================
+---
+Language:        Cpp
+BasedOnStyle:    Google
+Standard:        c++20
+
+# -- Indentation --------------------------------------------------------
+IndentWidth:              4
+TabWidth:                 4
+UseTab:                   Never
+ContinuationIndentWidth:  4
+ConstructorInitializerIndentWidth: 4
+AccessModifierOffset:    -4
+NamespaceIndentation:     None
+
+# -- Line length --------------------------------------------------------
+ColumnLimit:              100
+
+# -- Braces / blocks ----------------------------------------------------
+BreakBeforeBraces:        Attach
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortLambdasOnASingleLine: All
+AllowShortEnumsOnASingleLine: false
+
+# -- Spaces -------------------------------------------------------------
+SpaceBeforeParens:        ControlStatements
+SpacesInParentheses:      false
+SpacesInSquareBrackets:   false
+SpacesInAngles:           Never
+SpaceAfterCStyleCast:     false
+SpaceBeforeAssignmentOperators: true
+SpaceBeforeRangeBasedForLoopColon: true
+
+# -- Pointers / references ----------------------------------------------
+PointerAlignment:         Left
+ReferenceAlignment:       Left
+DerivePointerAlignment:   false
+
+# -- Breaking rules -----------------------------------------------------
+AlwaysBreakTemplateDeclarations: Yes
+AlwaysBreakAfterReturnType: None
+BinPackArguments:         false
+BinPackParameters:        false
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: CurrentLine
+BreakInheritanceList:     BeforeColon
+BreakBeforeBinaryOperators: None
+BreakBeforeTernaryOperators: true
+
+# -- Alignment ----------------------------------------------------------
+AlignAfterOpenBracket:    Align
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+AlignConsecutiveMacros:   AcrossEmptyLines
+AlignEscapedNewlines:     Left
+AlignOperands:            Align
+AlignTrailingComments:    true
+
+# -- Includes -----------------------------------------------------------
+SortIncludes:             CaseSensitive
+IncludeBlocks:            Regroup
+IncludeCategories:
+  # project umbrella and own module headers (highest priority = 1)
+  - Regex:           '^"coronet/.*"'
+    Priority:        1
+  - Regex:           '^".*"'
+    Priority:        2
+  # C system headers
+  - Regex:           '^<(arpa|netinet|sys|linux|unistd|fcntl|errno|signal|netdb|poll|pthread)\/?.*\.h>'
+    Priority:        3
+  # third-party libraries (spdlog, fmt, gtest, benchmark ...)
+  - Regex:           '^<(spdlog|fmt|gtest|gmock|benchmark)/.*>'
+    Priority:        4
+  # remaining C++ standard library
+  - Regex:           '^<.*>'
+    Priority:        5
+
+# -- Misc ---------------------------------------------------------------
+FixNamespaceComments:     true
+ShortNamespaceLines:      0
+ReflowComments:           true
+MaxEmptyLinesToKeep:      1
+KeepEmptyLinesAtTheStartOfBlocks: false
+EmptyLineBeforeAccessModifier: LogicalBlock
+Cpp11BracedListStyle:     true
+CompactNamespaces:        false
+...

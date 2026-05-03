@@ -1,0 +1,58 @@
+name: Coverage
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+  workflow_dispatch:
+
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build gcovr lcov ccache
+
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with: { key: coverage }
+
+      - name: Configure (coverage preset)
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCORONET_ENABLE_COVERAGE=ON \
+            -DCORONET_BUILD_TESTS=ON \
+            -DCORONET_WARNINGS_AS_ERRORS=OFF \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        working-directory: build
+        run: ctest --output-on-failure --timeout 180
+
+      - name: Generate gcovr report
+        working-directory: build
+        run: |
+          gcovr --root .. \
+                --exclude '.*/_deps/.*' \
+                --exclude '.*/tests/.*' \
+                --exclude '.*/benchmarks/.*' \
+                --exclude '.*/examples/.*' \
+                --xml --output coverage.xml --print-summary
+
+      - name: Upload to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          files: build/coverage.xml
+          fail_ci_if_error: false
+          verbose: true

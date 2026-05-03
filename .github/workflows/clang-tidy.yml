@@ -1,0 +1,40 @@
+name: clang-tidy
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+  workflow_dispatch:
+
+jobs:
+  tidy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build build-essential clang-16 clang-tidy-16
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_COMPILER=clang-16 \
+            -DCMAKE_CXX_COMPILER=clang++-16 \
+            -DCORONET_BUILD_TESTS=ON \
+            -DCORONET_BUILD_EXAMPLES=OFF \
+            -DCORONET_WARNINGS_AS_ERRORS=OFF
+
+      - name: Generate deps
+        run: cmake --build build --target coronet --parallel || true
+
+      - name: clang-tidy
+        run: |
+          set -e
+          files=$(find include src -type f \( -name '*.hpp' -o -name '*.cpp' \) \
+                   | grep -v '/_deps/' | tr '\n' ' ')
+          clang-tidy-16 -p build --quiet --use-color ${files}

@@ -1,0 +1,141 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+                "CORONET_BUILD_TESTS": "ON",
+                "CORONET_BUILD_EXAMPLES": "ON",
+                "CORONET_BUILD_BENCHMARKS": "OFF"
+            }
+        },
+
+        {
+            "name": "gcc-debug",
+            "displayName": "GCC · Debug",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++"
+            }
+        },
+        {
+            "name": "gcc-release",
+            "displayName": "GCC · Release",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++",
+                "CORONET_ENABLE_IPO": "ON"
+            }
+        },
+        {
+            "name": "clang-debug",
+            "displayName": "Clang · Debug",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
+        },
+        {
+            "name": "clang-release",
+            "displayName": "Clang · Release",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "CORONET_ENABLE_IPO": "ON"
+            }
+        },
+
+        {
+            "name": "asan",
+            "displayName": "Clang · AddressSanitizer + UBSan",
+            "inherits": "clang-debug",
+            "cacheVariables": {
+                "CORONET_SANITIZER": "address;undefined"
+            }
+        },
+        {
+            "name": "tsan",
+            "displayName": "Clang · ThreadSanitizer",
+            "inherits": "clang-debug",
+            "cacheVariables": {
+                "CORONET_SANITIZER": "thread"
+            }
+        },
+        {
+            "name": "msan",
+            "displayName": "Clang · MemorySanitizer",
+            "inherits": "clang-debug",
+            "cacheVariables": {
+                "CORONET_SANITIZER": "memory"
+            }
+        },
+
+        {
+            "name": "coverage",
+            "displayName": "GCC · Coverage (lcov)",
+            "inherits": "gcc-debug",
+            "cacheVariables": {
+                "CORONET_ENABLE_COVERAGE": "ON"
+            }
+        },
+
+        {
+            "name": "tidy",
+            "displayName": "Clang · clang-tidy enabled",
+            "inherits": "clang-debug",
+            "cacheVariables": {
+                "CORONET_ENABLE_CLANG_TIDY": "ON"
+            }
+        },
+
+        {
+            "name": "bench",
+            "displayName": "GCC · Release + Benchmarks",
+            "inherits": "gcc-release",
+            "cacheVariables": {
+                "CORONET_BUILD_BENCHMARKS": "ON",
+                "CORONET_BUILD_TESTS": "OFF"
+            }
+        }
+    ],
+
+    "buildPresets": [
+        { "name": "gcc-debug",     "configurePreset": "gcc-debug"     },
+        { "name": "gcc-release",   "configurePreset": "gcc-release"   },
+        { "name": "clang-debug",   "configurePreset": "clang-debug"   },
+        { "name": "clang-release", "configurePreset": "clang-release" },
+        { "name": "asan",          "configurePreset": "asan"          },
+        { "name": "tsan",          "configurePreset": "tsan"          },
+        { "name": "coverage",      "configurePreset": "coverage"      },
+        { "name": "tidy",          "configurePreset": "tidy"          },
+        { "name": "bench",         "configurePreset": "bench"         }
+    ],
+
+    "testPresets": [
+        {
+            "name": "default",
+            "configurePreset": "gcc-debug",
+            "output": { "outputOnFailure": true },
+            "execution": { "noTestsAction": "error", "stopOnFailure": false }
+        },
+        { "name": "gcc-debug",   "inherits": "default", "configurePreset": "gcc-debug"   },
+        { "name": "clang-debug", "inherits": "default", "configurePreset": "clang-debug" },
+        { "name": "asan",        "inherits": "default", "configurePreset": "asan"        },
+        { "name": "tsan",        "inherits": "default", "configurePreset": "tsan"        },
+        { "name": "coverage",    "inherits": "default", "configurePreset": "coverage"    }
+    ]
+}

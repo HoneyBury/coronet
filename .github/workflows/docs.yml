@@ -1,0 +1,54 @@
+name: Docs
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "include/**"
+      - "src/**"
+      - "docs/**"
+      - "cmake/Doxygen.cmake"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Doxygen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen graphviz cmake ninja-build
+
+      - name: Configure with docs enabled
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCORONET_BUILD_DOCS=ON \
+            -DCORONET_BUILD_TESTS=OFF \
+            -DCORONET_BUILD_EXAMPLES=OFF \
+            -DCORONET_WARNINGS_AS_ERRORS=OFF
+
+      - name: Build docs target
+        run: cmake --build build --target docs
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/docs/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

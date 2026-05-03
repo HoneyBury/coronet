@@ -1,0 +1,11 @@
+# CODEOWNERS — auto-request reviews from the listed owners when a
+# matching path is modified. Replace @your-org/maintainers with your
+# actual GitHub team before merging the first PR.
+
+*                               @your-org/maintainers
+/cmake/                         @your-org/build-sys
+/.github/                       @your-org/build-sys
+/docs/                          @your-org/docs
+/include/coronet/event/         @your-org/core
+/include/coronet/tcp/           @your-org/core
+/include/coronet/coro/          @your-org/core

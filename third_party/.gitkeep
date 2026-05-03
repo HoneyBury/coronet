@@ -1,0 +1,3 @@
+# Reserved for vendored third-party sources (if any are ever committed).
+# Our default strategy is FetchContent; vendoring is only used when
+# a dependency is small, license-friendly, and needs local patches.

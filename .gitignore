@@ -1,0 +1,124 @@
+# ===========================================================
+# coronet .gitignore
+# ===========================================================
+
+# Build directories
+build/
+build-*/
+out/
+cmake-build-*/
+_deps/
+_install/
+install/
+
+# CMake artifacts
+CMakeCache.txt
+CMakeFiles/
+CMakeScripts/
+cmake_install.cmake
+Makefile
+compile_commands.json
+CTestTestfile.cmake
+CMakeUserPresets.json
+!CMakeUserPresets.json.example
+
+# Compiled objects
+*.o
+*.obj
+*.a
+*.la
+*.lo
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.app
+*.lib
+*.pdb
+*.idb
+*.exp
+*.ilk
+
+# Dependencies
+vcpkg_installed/
+conan_build/
+.conan/
+
+# IDE: VSCode
+.vscode/
+!.vscode/settings.example.json
+!.vscode/extensions.example.json
+!.vscode/launch.example.json
+
+# IDE: CLion / JetBrains
+.idea/
+*.iml
+
+# IDE: Qt Creator
+CMakeLists.txt.user*
+
+# IDE: Visual Studio
+.vs/
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.vcxproj.filters
+
+# Clangd / LSP
+.cache/
+.ccls-cache/
+.clangd/
+
+# Sanitizer / Coverage
+*.gcno
+*.gcda
+*.gcov
+coverage/
+coverage.info
+*.profraw
+*.profdata
+callgrind.out.*
+cachegrind.out.*
+massif.out.*
+*.sarif
+
+# Docs
+docs/html/
+docs/latex/
+docs/xml/
+docs/_build/
+
+# Logs / Core
+*.log
+core
+core.*
+vgcore.*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary / Editor
+*~
+*.swp
+*.swo
+*.bak
+*.orig
+*.rej
+
+# Python (for scripts/tools)
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node (for docs site / tooling, if used)
+node_modules/
+
+# Local environment
+.env
+.env.local

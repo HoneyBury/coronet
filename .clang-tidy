@@ -1,0 +1,63 @@
+# ======================================================================
+#  coronet — clang-tidy configuration
+#  Runs inside CI; also usable locally via `clang-tidy` or IDE integration.
+# ======================================================================
+---
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  hicpp-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-type-reinterpret-cast,
+  -cppcoreguidelines-pro-type-vararg,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -hicpp-vararg,
+  -hicpp-no-array-decay,
+  -misc-non-private-member-variables-in-classes,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -readability-function-cognitive-complexity,
+  -readability-named-parameter
+
+WarningsAsErrors: ''
+HeaderFilterRegex: '^(include|src)/coronet/.*'
+FormatStyle: file
+UseColor: true
+SystemHeaders: false
+
+CheckOptions:
+  - { key: readability-identifier-naming.ClassCase,                 value: CamelCase }
+  - { key: readability-identifier-naming.StructCase,                value: CamelCase }
+  - { key: readability-identifier-naming.EnumCase,                  value: CamelCase }
+  - { key: readability-identifier-naming.EnumConstantCase,          value: CamelCase }
+  - { key: readability-identifier-naming.NamespaceCase,             value: lower_case }
+  - { key: readability-identifier-naming.FunctionCase,              value: lower_case }
+  - { key: readability-identifier-naming.MethodCase,                value: lower_case }
+  - { key: readability-identifier-naming.VariableCase,              value: lower_case }
+  - { key: readability-identifier-naming.ParameterCase,             value: lower_case }
+  - { key: readability-identifier-naming.PrivateMemberSuffix,       value: _ }
+  - { key: readability-identifier-naming.ProtectedMemberSuffix,     value: _ }
+  - { key: readability-identifier-naming.ConstantCase,              value: lower_case }
+  - { key: readability-identifier-naming.GlobalConstantCase,        value: CamelCase }
+  - { key: readability-identifier-naming.GlobalConstantPrefix,      value: k }
+  - { key: readability-identifier-naming.MacroDefinitionCase,       value: UPPER_CASE }
+  - { key: readability-identifier-naming.TemplateParameterCase,     value: CamelCase }
+  - { key: modernize-use-nullptr.NullMacros,                        value: 'NULL' }
+  - { key: performance-move-const-arg.CheckTriviallyCopyableMove,   value: false }
+  - { key: cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor, value: true }
+  - { key: cppcoreguidelines-special-member-functions.AllowMissingMoveFunctions, value: true }
+  - { key: hicpp-special-member-functions.AllowSoleDefaultDtor,     value: true }
+...

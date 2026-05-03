@@ -1,0 +1,19 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+
+    "configurePresets": [
+        {
+            "name": "local-dev",
+            "displayName": "My local dev build",
+            "inherits": "clang-debug",
+            "cacheVariables": {
+                "CORONET_BUILD_BENCHMARKS": "ON",
+                "CORONET_ENABLE_CLANG_TIDY": "OFF"
+            },
+            "environment": {
+                "CCACHE_DIR": "$env{HOME}/.cache/ccache"
+            }
+        }
+    ]
+}
