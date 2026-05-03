@@ -3,9 +3,12 @@
 
 #include <sys/socket.h>
 
+#include <cassert>
+
 #include <fmt/format.h>
 
 #include "coronet/event/event_loop.hpp"
+#include "coronet/event/event_loop_thread_pool.hpp"
 #include "coronet/log/logger.hpp"
 #include "coronet/tcp/acceptor.hpp"
 #include "coronet/tcp/tcp_connection.hpp"
@@ -23,7 +26,7 @@ net::InetAddress get_local_addr(int sockfd) {
         }
         return net::InetAddress{*reinterpret_cast<sockaddr_in*>(&ss)};
     }
-    return {};
+    return net::InetAddress{};
 }
 
 }  // namespace
@@ -33,13 +36,15 @@ TcpServer::TcpServer(event::EventLoop* loop, const net::InetAddress& listen_addr
     : loop_{loop},
       listen_{listen_addr},
       name_{std::move(name)},
-      acceptor_{std::make_unique<Acceptor>(loop, listen_addr, opt == Option::ReusePort)} {
+      acceptor_{std::make_unique<Acceptor>(loop, listen_addr, opt == Option::ReusePort)},
+      thread_pool_{std::make_unique<event::EventLoopThreadPool>(loop, name_)} {
     acceptor_->set_new_connection_callback(
         [this](int fd, const net::InetAddress& peer) { new_connection(fd, peer); });
 }
 
 TcpServer::~TcpServer() {
     loop_->assert_in_loop_thread();
+    CORONET_INFO("TcpServer[{}] destructing", name_);
     for (auto& [_, conn] : connections_) {
         auto c = conn;
         conn.reset();
@@ -48,22 +53,32 @@ TcpServer::~TcpServer() {
 }
 
 void TcpServer::set_thread_num(std::size_t num) {
-    thread_num_ = num;
-    // TODO(coronet): spin up EventLoopThreadPool; for now the base loop
-    // handles every connection.
+    assert(!started_);
+    thread_pool_->set_thread_num(num);
 }
 
 void TcpServer::start() {
     if (started_.exchange(true)) return;
+    thread_pool_->start(thread_init_cb_);
     loop_->run_in_loop([this] { acceptor_->listen(); });
+}
+
+std::vector<event::EventLoop*> TcpServer::io_loops() const {
+    auto loops = thread_pool_->all_loops();
+    if (loops.empty()) {
+        loops.push_back(loop_);
+    }
+    return loops;
 }
 
 void TcpServer::new_connection(int sockfd, const net::InetAddress& peer) {
     loop_->assert_in_loop_thread();
-    const auto conn_name = fmt::format("{}#{}", name_, next_conn_id_++);
-    const auto local     = get_local_addr(sockfd);
-    auto       conn      = std::make_shared<TcpConnection>(
-        loop_, conn_name, sockfd, local, peer);
+
+    event::EventLoop* io_loop   = thread_pool_->get_next_loop();
+    const auto        conn_name = fmt::format("{}#{}", name_, next_conn_id_++);
+    const auto        local     = get_local_addr(sockfd);
+
+    auto conn = std::make_shared<TcpConnection>(io_loop, conn_name, sockfd, local, peer);
     connections_[conn_name] = conn;
 
     conn->set_connection_callback(connection_cb_);
@@ -72,14 +87,21 @@ void TcpServer::new_connection(int sockfd, const net::InetAddress& peer) {
     conn->set_close_callback(
         [this](const TcpConnectionPtr& c) { remove_connection(c); });
 
-    loop_->run_in_loop([conn] { conn->connect_established(); });
+    io_loop->run_in_loop([conn] { conn->connect_established(); });
 }
 
 void TcpServer::remove_connection(const TcpConnectionPtr& conn) {
-    loop_->run_in_loop([this, conn] {
-        connections_.erase(conn->name());
-        conn->loop()->queue_in_loop([conn] { conn->connect_destroyed(); });
-    });
+    // Callback fires on conn's I/O loop; hop back to the acceptor loop
+    // where `connections_` lives.
+    loop_->run_in_loop(
+        [this, conn] { remove_connection_in_loop(conn); });
+}
+
+void TcpServer::remove_connection_in_loop(const TcpConnectionPtr& conn) {
+    loop_->assert_in_loop_thread();
+    connections_.erase(conn->name());
+    event::EventLoop* io_loop = conn->loop();
+    io_loop->queue_in_loop([conn] { conn->connect_destroyed(); });
 }
 
 }  // namespace coronet::tcp

@@ -139,40 +139,40 @@ GitHub Projects + milestones 跟踪。
 
 | 编号 | 任务 | 交付物 | 状态 |
 | :-: | --- | --- | :-: |
-| M1-1 | `base::Timestamp` / `base::ThreadPool` | 单测 + benchmark | ✅ scaffold |
-| M1-2 | `net::Buffer`（readv 双缓冲） | 单测 100% 分支覆盖 | ✅ scaffold |
-| M1-3 | `net::Socket` / `net::InetAddress` | 单测 + 覆盖 IPv4/IPv6 | ✅ scaffold |
-| M1-4 | `event::EpollPoller` 完整实现 | 单测（fake fd 回环） | ✅ skeleton |
-| M1-5 | `event::EventLoop` + `Channel` | 跨线程 `run_in_loop` 单测 | ✅ skeleton |
-| M1-6 | 性能基准：空转 `queue_in_loop` QPS | `build/bench` 报告 | ⏳ |
+| M1-1 | `base::Timestamp` / `base::ThreadPool` | 单测 + benchmark | ✅ 完成 |
+| M1-2 | `net::Buffer`（readv 双缓冲 + int codec + find_crlf + shrink） | 单测 100% 分支覆盖 | ✅ 完成 |
+| M1-3 | `net::Socket` / `net::InetAddress` | 单测 + 覆盖 IPv4/IPv6 | ✅ 完成 |
+| M1-4 | `event::EpollPoller` 完整实现 | 单测（fake fd 回环） | ✅ 完成 |
+| M1-5 | `event::EventLoop` + `Channel` | 跨线程 `run_in_loop` 单测 | ✅ 完成 |
+| M1-6 | 性能基准：空转 `queue_in_loop` QPS、Buffer 吞吐、Timer 调度 | `build/bench` 报告 | ✅ 完成 |
 
 ### 阶段 2 · TCP 连接层 — **Week 3–4**
 
-| 编号 | 任务 | 要点 |
-| :-: | --- | --- |
-| M2-1 | `tcp::Acceptor` + EMFILE 保护 | idle_fd 退路 |
-| M2-2 | `tcp::TcpConnection` 完整状态机 | Connecting/Connected/Disconnecting/Disconnected |
-| M2-3 | `tcp::Connector` 指数退避重连 | 集成 TimerQueue |
-| M2-4 | `tcp::TcpServer` 基础版（单 loop） | 集成 Acceptor + ConnectionMap |
-| M2-5 | echo_server / echo_client 示例 | 位于 `examples/` |
-| M2-6 | 集成测试：echo round-trip 1 KiB × 10k | `tests/integration/` |
+| 编号 | 任务 | 要点 | 状态 |
+| :-: | --- | --- | :-: |
+| M2-1 | `tcp::Acceptor` + EMFILE 保护 | idle_fd 退路 | ✅ 完成 |
+| M2-2 | `tcp::TcpConnection` 完整状态机 | Connecting/Connected/Disconnecting/Disconnected | ✅ 完成 |
+| M2-3 | `tcp::Connector` 指数退避重连 | 集成 TimerQueue（run_after） | ✅ 完成 |
+| M2-4 | `tcp::TcpServer` 基础版（单 loop） | 集成 Acceptor + ConnectionMap | ✅ 完成 |
+| M2-5 | echo_server / echo_client 示例 | 位于 `examples/` | ✅ 完成 |
+| M2-6 | 集成测试：echo round-trip（含多线程 8×128 轮次）| `tests/integration/` | ✅ 完成 |
 
 ### 阶段 3 · 多线程 EventLoopPool — **Week 5**
 
-| 编号 | 任务 | 要点 |
-| :-: | --- | --- |
-| M3-1 | `event::EventLoopThread` | `std::jthread` 拥有一个 loop |
-| M3-2 | `event::EventLoopThreadPool` | round-robin 或 hash 分配 |
-| M3-3 | `TcpServer::set_thread_num()` 接入 | 新连接在 IO loop 上运行 |
-| M3-4 | TSan 通过 | CI sanitizer job |
+| 编号 | 任务 | 要点 | 状态 |
+| :-: | --- | --- | :-: |
+| M3-1 | `event::EventLoopThread` | `std::jthread` 拥有一个 loop | ✅ 完成 |
+| M3-2 | `event::EventLoopThreadPool` | round-robin / hash 分配 | ✅ 完成 |
+| M3-3 | `TcpServer::set_thread_num()` 接入 | 新连接在 IO loop 上运行 | ✅ 完成 |
+| M3-4 | TSan 通过 | 本地 GCC TSan 0 warning | ✅ 完成 |
 
 ### 阶段 4 · 定时器系统 — **Week 6**
 
-| 编号 | 任务 | 要点 |
-| :-: | --- | --- |
-| M4-1 | `timer::TimerQueue` 完整实现 | timerfd + 有序 set |
-| M4-2 | `EventLoop::run_after / run_every / run_at` | 用户 API |
-| M4-3 | Benchmark：100 万 timer 添加/删除 | |
+| 编号 | 任务 | 要点 | 状态 |
+| :-: | --- | --- | :-: |
+| M4-1 | `timer::TimerQueue` 完整实现 | timerfd + 有序 set | ✅ 完成 |
+| M4-2 | `EventLoop::run_after / run_every / run_at / cancel` | 用户 API | ✅ 完成 |
+| M4-3 | Benchmark：timer 添加/删除 + 单测覆盖（单次/周期/跨线程/cancel） | `bench_timer.cpp` + `tests/timer/` | ✅ 完成 |
 
 ### 阶段 5 · C++20 协程适配 — **Week 7**
 

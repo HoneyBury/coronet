@@ -42,20 +42,22 @@ void Channel::handle_event(Timestamp recv_time) {
 }
 
 void Channel::handle_event_guarded(Timestamp recv_time) {
-    if ((revents_ & EPOLLHUP) != 0 && (revents_ & EPOLLIN) == 0) {
+    const auto ev = static_cast<std::uint32_t>(revents_);
+
+    if ((ev & EPOLLHUP) != 0U && (ev & EPOLLIN) == 0U) {
         CORONET_WARN("Channel fd={} EPOLLHUP", fd_);
         if (close_cb_) close_cb_();
     }
 
-    if ((revents_ & EPOLLERR) != 0) {
+    if ((ev & EPOLLERR) != 0U) {
         if (error_cb_) error_cb_();
     }
 
-    if ((revents_ & (EPOLLIN | EPOLLPRI | EPOLLRDHUP)) != 0) {
+    if ((ev & (EPOLLIN | EPOLLPRI | EPOLLRDHUP)) != 0U) {
         if (read_cb_) read_cb_(recv_time);
     }
 
-    if ((revents_ & EPOLLOUT) != 0) {
+    if ((ev & EPOLLOUT) != 0U) {
         if (write_cb_) write_cb_();
     }
 }

@@ -5,6 +5,7 @@ add_executable(coronet_bench
     bench_main.cpp
     bench_buffer.cpp
     bench_event_loop.cpp
+    bench_timer.cpp
 )
 
 target_link_libraries(coronet_bench

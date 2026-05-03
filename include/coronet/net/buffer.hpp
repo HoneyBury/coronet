@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "coronet/base/types.hpp"
+#include "coronet/net/endian.hpp"
 
 namespace coronet::net {
 
@@ -101,6 +102,81 @@ public:
         reader_index_ -= len;
         std::memcpy(&data_[reader_index_], data, len);
     }
+
+    // -------- Integer codec (network byte order) --------
+    template <std::integral T>
+    void append_int(T value) {
+        const T net = endian::host_to_network(value);
+        append(reinterpret_cast<const char*>(&net), sizeof(net));
+    }
+
+    template <std::integral T>
+    [[nodiscard]] T peek_int() const {
+        assert(readable_bytes() >= sizeof(T));
+        T net{};
+        std::memcpy(&net, peek(), sizeof(net));
+        return endian::network_to_host(net);
+    }
+
+    template <std::integral T>
+    [[nodiscard]] T read_int() {
+        const T v = peek_int<T>();
+        retrieve(sizeof(T));
+        return v;
+    }
+
+    template <std::integral T>
+    void prepend_int(T value) {
+        const T net = endian::host_to_network(value);
+        prepend(&net, sizeof(net));
+    }
+
+    // Convenience wrappers (common sizes).
+    void append_int8 (i8  v) { append_int(v); }
+    void append_int16(i16 v) { append_int(v); }
+    void append_int32(i32 v) { append_int(v); }
+    void append_int64(i64 v) { append_int(v); }
+
+    [[nodiscard]] i8  peek_int8 () const { return peek_int<i8 >(); }
+    [[nodiscard]] i16 peek_int16() const { return peek_int<i16>(); }
+    [[nodiscard]] i32 peek_int32() const { return peek_int<i32>(); }
+    [[nodiscard]] i64 peek_int64() const { return peek_int<i64>(); }
+
+    i8  read_int8 () { return read_int<i8 >(); }
+    i16 read_int16() { return read_int<i16>(); }
+    i32 read_int32() { return read_int<i32>(); }
+    i64 read_int64() { return read_int<i64>(); }
+
+    // -------- Line-oriented parsing (HTTP / line protocols) --------
+    /// Find the first occurrence of "\r\n" in the readable region.
+    /// Returns a pointer to the '\r', or nullptr if not found.
+    [[nodiscard]] const char* find_crlf() const noexcept {
+        static constexpr std::string_view kCrlf{"\r\n", 2};
+        const auto* end = peek() + readable_bytes();
+        const auto* p   = std::search(peek(), end, kCrlf.begin(), kCrlf.end());
+        return p == end ? nullptr : p;
+    }
+    /// Find the first occurrence of '\n' (end-of-line) in readable data.
+    [[nodiscard]] const char* find_eol() const noexcept {
+        const auto* end = peek() + readable_bytes();
+        const auto* p   = static_cast<const char*>(
+            std::memchr(peek(), '\n', readable_bytes()));
+        return p == nullptr ? nullptr : (p >= end ? nullptr : p);
+    }
+
+    // -------- Memory management --------
+    /// Return excess capacity back to the OS by shrinking the underlying
+    /// vector. `reserve` leaves this much extra writable headroom.
+    void shrink(usize reserve) {
+        std::vector<char> tight(kPrependSize + readable_bytes() + reserve);
+        std::memcpy(tight.data() + kPrependSize, peek(), readable_bytes());
+        const auto readable = readable_bytes();
+        data_.swap(tight);
+        reader_index_ = kPrependSize;
+        writer_index_ = kPrependSize + readable;
+    }
+
+    [[nodiscard]] usize internal_capacity() const noexcept { return data_.size(); }
 
 private:
     void grow(usize len) {

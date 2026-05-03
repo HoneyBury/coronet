@@ -23,6 +23,8 @@ set(CORONET_SOURCES
     event/channel.cpp
     event/epoll_poller.cpp
     event/event_loop.cpp
+    event/event_loop_thread.cpp
+    event/event_loop_thread_pool.cpp
 
     timer/timer.cpp
     timer/timer_queue.cpp

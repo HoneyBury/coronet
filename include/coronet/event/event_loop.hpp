@@ -11,6 +11,10 @@
 #include "coronet/base/macros.hpp"
 #include "coronet/base/noncopyable.hpp"
 #include "coronet/base/timestamp.hpp"
+#include "coronet/base/types.hpp"
+#include "coronet/timer/timer_id.hpp"
+
+namespace coronet::timer { class TimerQueue; }
 
 namespace coronet::event {
 
@@ -49,6 +53,19 @@ public:
     /// Assert the current thread owns this loop (fatal on mismatch).
     void assert_in_loop_thread() const;
 
+    // ---------- timers ----------
+    /// Run @p cb once at absolute @p when.
+    timer::TimerId run_at(Timestamp when, TimerCallback cb);
+
+    /// Run @p cb once after @p delay. Thin wrapper over run_at().
+    timer::TimerId run_after(std::chrono::microseconds delay, TimerCallback cb);
+
+    /// Run @p cb periodically every @p interval until cancelled.
+    timer::TimerId run_every(std::chrono::microseconds interval, TimerCallback cb);
+
+    /// Cancel a previously added timer (no-op if already fired or cancelled).
+    void cancel(timer::TimerId id);
+
     /// Poller callbacks — invoked by Channel.
     void update_channel(Channel* ch);
     void remove_channel(Channel* ch);
@@ -73,12 +90,13 @@ private:
     std::thread::id thread_id_{};
     Timestamp       poll_return_time_{};
 
-    std::unique_ptr<Poller>   poller_;
-    std::vector<Channel*>     active_channels_;
-    Channel*                  current_channel_{nullptr};
+    std::unique_ptr<Poller>              poller_;
+    std::unique_ptr<timer::TimerQueue>   timer_queue_;
+    std::vector<Channel*>                active_channels_;
+    Channel*                             current_channel_{nullptr};
 
-    int                       wakeup_fd_{-1};
-    std::unique_ptr<Channel>  wakeup_channel_;
+    int                                  wakeup_fd_{-1};
+    std::unique_ptr<Channel>             wakeup_channel_;
 
     mutable std::mutex        mutex_;
     std::vector<Functor>      pending_functors_;

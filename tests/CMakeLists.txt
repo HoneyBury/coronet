@@ -16,9 +16,13 @@ set(CORONET_TEST_SOURCES
 
     event/test_event_loop.cpp
 
+    timer/test_timer_queue.cpp
+
     tcp/test_tcp_connection_lifecycle.cpp
+    tcp/test_tcp_client.cpp
 
     integration/test_echo_roundtrip.cpp
+    integration/test_echo_multithread.cpp
 )
 
 add_executable(coronet_tests ${CORONET_TEST_SOURCES})

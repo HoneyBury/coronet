@@ -47,7 +47,7 @@ private:
     bool               insert(Timer* timer);
 
     event::EventLoop*                loop_;
-    const int                        timerfd_;
+    int                              timerfd_{-1};
     std::unique_ptr<event::Channel>  timerfd_channel_;
     TimerSet                         timers_;
     ActiveSet                        active_timers_;

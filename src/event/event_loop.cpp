@@ -10,6 +10,7 @@
 #include "coronet/event/channel.hpp"
 #include "coronet/event/poller.hpp"
 #include "coronet/log/logger.hpp"
+#include "coronet/timer/timer_queue.hpp"
 
 namespace coronet::event {
 
@@ -32,6 +33,7 @@ EventLoop* EventLoop::current() { return t_loop_in_this_thread; }
 
 EventLoop::EventLoop()
     : poller_{Poller::create_default(this)},
+      timer_queue_{std::make_unique<timer::TimerQueue>(this)},
       wakeup_fd_{create_eventfd()},
       wakeup_channel_{std::make_unique<Channel>(this, wakeup_fd_)} {
     // Thread binding is deferred until loop() is called on the owner
@@ -150,6 +152,21 @@ void EventLoop::remove_channel(Channel* ch) {
 bool EventLoop::has_channel(Channel* ch) const {
     return poller_->has_channel(ch);
 }
+
+// ---------------- timer facade ----------------
+timer::TimerId EventLoop::run_at(Timestamp when, TimerCallback cb) {
+    return timer_queue_->add(std::move(cb), when, std::chrono::microseconds{0});
+}
+
+timer::TimerId EventLoop::run_after(std::chrono::microseconds delay, TimerCallback cb) {
+    return run_at(Timestamp::now() + delay, std::move(cb));
+}
+
+timer::TimerId EventLoop::run_every(std::chrono::microseconds interval, TimerCallback cb) {
+    return timer_queue_->add(std::move(cb), Timestamp::now() + interval, interval);
+}
+
+void EventLoop::cancel(timer::TimerId id) { timer_queue_->cancel(id); }
 
 void EventLoop::wakeup() {
     uint64_t one = 1;
